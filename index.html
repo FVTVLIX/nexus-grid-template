@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOIDFORM — Creative Agency</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'serif': ['"Playfair Display"', 'Georgia', 'serif'],
+            'mono': ['"DM Mono"', 'monospace'],
+          },
+          colors: {
+            'neon': '#FF4D00',
+            'neon-light': '#FF6A2B',
+            'off-white': '#FAFAFA',
+            'ink': '#0A0A0A',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: #FF4D00;
+      color: #FAFAFA;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #FAFAFA;
+      color: #0A0A0A;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* Custom cursor */
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: #FF4D00;
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s ease;
+      mix-blend-mode: difference;
+    }
+
+    .cursor-ring {
+      width: 40px;
+      height: 40px;
+      border: 1.5px solid #FF4D00;
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease;
+      mix-blend-mode: difference;
+    }
+
+    .cursor-ring.hover {
+      width: 60px;
+      height: 60px;
+      border-color: #FF4D00;
+      background: rgba(255, 77, 0, 0.05);
+    }
+
+    /* Typography */
+    .hero-text {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      line-height: 0.85;
+      letter-spacing: -0.04em;
+      color: #0A0A0A;
+    }
+
+    .hero-text-italic {
+      font-family: 'Playfair Display', serif;
+      font-weight: 800;
+      font-style: italic;
+      line-height: 0.85;
+      letter-spacing: -0.03em;
+      color: #0A0A0A;
+    }
+
+    .hero-text-outline {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      line-height: 0.85;
+      letter-spacing: -0.04em;
+      -webkit-text-stroke: 1.5px #0A0A0A;
+      color: transparent;
+    }
+
+    /* SVG Line */
+    .diagonal-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .diagonal-line path {
+      stroke: #FF4D00;
+      stroke-width: 1.5;
+      fill: none;
+      stroke-dasharray: 3000;
+      stroke-dashoffset: 3000;
+    }
+
+    .diagonal-line.animated path {
+      animation: drawLine 2.5s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    @keyframes drawLine {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(80px);
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(100%);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-char.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Horizontal scroll text */
+    .marquee-track {
+      display: flex;
+      animation: marquee 30s linear infinite;
+      width: max-content;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Hover effects */
+    .nav-link {
+      position: relative;
+      display: inline-block;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #FF4D00;
+      transition: width 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* Grain overlay */
+    .grain {
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* Dot node on line */
+    .line-node {
+      width: 6px;
+      height: 6px;
+      background: #FF4D00;
+      border-radius: 50%;
+      position: absolute;
+      opacity: 0;
+      animation: nodePulse 3s ease-in-out infinite;
+    }
+
+    @keyframes nodePulse {
+      0%, 100% { opacity: 0; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.5); }
+    }
+
+    .line-node::after {
+      content: '';
+      width: 20px;
+      height: 20px;
+      background: rgba(255, 77, 0, 0.15);
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: nodeRing 3s ease-in-out infinite;
+    }
+
+    @keyframes nodeRing {
+      0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* Number counter */
+    .stat-number {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Smooth page load */
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      background: #0A0A0A;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    .page-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #FF4D00;
+    }
+
+    /* Scroll indicator */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: #FF4D00;
+      z-index: 9000;
+      transition: width 0.1s linear;
+    }
+
+    @media (max-width: 768px) {
+      .hero-text, .hero-text-italic, .hero-text-outline {
+        line-height: 0.9;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page Loader -->
+  <div class="page-loader" id="pageLoader">
+    <span class="loader-text" id="loaderText">000</span>
+  </div>
+
+  <!-- Scroll Progress -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Grain Overlay -->
+  <div class="grain"></div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Diagonal SVG Line -->
+  <svg class="diagonal-line" id="diagonalLine" viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <path d="M -50 920 Q 200 700 400 580 Q 600 460 720 400 Q 900 310 1050 220 Q 1200 130 1500 -50" />
+  </svg>
+
+  <!-- Line Nodes -->
+  <div class="line-node" style="top: 62%; left: 28%; animation-delay: 0s;"></div>
+  <div class="line-node" style="top: 42%; left: 52%; animation-delay: 1s;"></div>
+  <div class="line-node" style="top: 22%; left: 76%; animation-delay: 2s;"></div>
+
+  <!-- Top Bar -->
+  <header class="fixed top-0 left-0 w-full z-[60] px-6 md:px-10 py-5 flex items-center justify-between">
+    <div class="font-mono text-[11px] tracking-[0.25em] uppercase text-ink">
+      Voidform<span class="text-neon">®</span>
+    </div>
+    <div class="flex items-center gap-8">
+      <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/40 hidden md:block">Est. 2019</span>
+      <button class="w-8 h-8 flex flex-col items-end justify-center gap-[5px] group" id="menuBtn">
+        <span class="block h-[1.5px] w-8 bg-ink transition-all duration-300 group-hover:w-5 group-hover:bg-neon"></span>
+        <span class="block h-[1.5px] w-5 bg-ink transition-all duration-300 group-hover:w-8 group-hover:bg-neon"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- HERO SECTION -->
+    <section class="relative min-h-screen flex flex-col justify-center px-6 md:px-10 pt-24 pb-32 overflow-hidden">
+
+      <!-- Broken Grid Typography -->
+      <div class="relative z-10 w-full max-w-[1600px] mx-auto">
+
+        <!-- Line 1 -->
+        <div class="reveal overflow-hidden" style="margin-left: -1%;">
+          <h1 class="hero-text text-[clamp(3.5rem,12vw,14rem)] tracking-[-0.05em]">
+            WE CREATE
+          </h1>
+        </div>
+
+        <!-- Line 2 — offset right -->
+        <div class="reveal overflow-hidden md:ml-[15%] mt-[-0.5rem] md:mt-[-1rem]" style="transition-delay: 0.1s;">
+          <h1 class="hero-text-italic text-[clamp(3.5rem,12vw,14rem)]">
+            Digital
+          </h1>
+        </div>
+
+        <!-- Line 3 — offset further with outline -->
+        <div class="reveal overflow-hidden md:ml-[5%] mt-[-0.5rem] md:mt-[-1rem]" style="transition-delay: 0.2s;">
+          <h1 class="hero-text-outline text-[clamp(3.5rem,12vw,14rem)]">
+            EXPERIENCES
+          </h1>
+        </div>
+
+        <!-- Line 4 — small accent text offset right -->
+        <div class="reveal overflow-hidden md:ml-[35%] mt-4 md:mt-6" style="transition-delay: 0.35s;">
+          <h1 class="hero-text text-[clamp(3rem,9vw,10rem)]">
+            THAT <span class="hero-text-italic">MATTER</span><span class="text-neon">.</span>
+          </h1>
+        </div>
+
+      </div>
+
+      <!-- Right side descriptor -->
+      <div class="reveal absolute right-6 md:right-10 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-end gap-3 z-10" style="transition-delay: 0.5s;">
+        <div class="w-[1px] h-16 bg-ink/20"></div>
+        <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/50 [writing-mode:vertical-lr] rotate-180">
+          Scroll to explore
+        </p>
+        <div class="w-[1px] h-8 bg-neon animate-pulse"></div>
+      </div>
+
+      <!-- Bottom left info -->
+      <div class="reveal absolute bottom-10 left-6 md:left-10 z-10" style="transition-delay: 0.6s;">
+        <p class="font-mono text-[10px] tracking-[0.15em] uppercase text-ink/40 leading-relaxed">
+          Creative Direction<br>
+          Brand Strategy<br>
+          Digital Products
+        </p>
+      </div>
+
+      <!-- Bottom right year -->
+      <div class="reveal absolute bottom-10 right-6 md:right-10 z-10" style="transition-delay: 0.65s;">
+        <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-ink/30">
+          ©2026
+        </p>
+      </div>
+
+    </section>
+
+    <!-- MARQUEE DIVIDER -->
+    <section class="relative py-6 border-t border-b border-ink/10 overflow-hidden">
+      <div class="marquee-track">
+        <span class="font-mono text-[10px] tracking-[0.4em] uppercase text-ink/25 whitespace-nowrap px-8">
+          Strategy &bull; Identity &bull; Motion &bull; Web &bull; Product &bull; Experience &bull; Art Direction &bull; Development &bull;
+          Strategy &bull; Identity &bull; Motion &bull; Web &bull; Product &bull; Experience &bull; Art Direction &bull; Development &bull;
+          Strategy &bull; Identity &bull; Motion &bull; Web &bull; Product &bull; Experience &bull; Art Direction &bull; Development &bull;
+          Strategy &bull; Identity &bull; Motion &bull; Web &bull; Product &bull; Experience &bull; Art Direction &bull; Development &bull;
+        </span>
+      </div>
+    </section>
+
+    <!-- ABOUT / MANIFESTO -->
+    <section class="relative px-6 md:px-10 py-32 md:py-44">
+      <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-6">
+
+        <!-- Label -->
+        <div class="md:col-span-3 reveal">
+          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-ink/40 mb-4">[ About ]</p>
+          <div class="w-8 h-[1px] bg-neon"></div>
+        </div>
+
+        <!-- Manifesto text -->
+        <div class="md:col-span-7 md:col-start-5 reveal" style="transition-delay: 0.15s;">
+          <p class="font-serif text-[clamp(1.5rem,3.5vw,3.2rem)] leading-[1.2] tracking-[-0.02em] text-ink/90">
+            We are a collective of designers, engineers, and strategists who believe that
+            <span class="hero-text-italic">extraordinary work</span> emerges at the intersection of
+            <span class="text-neon font-bold">precision</span> and
+            <span class="hero-text-outline text-[clamp(1.5rem,3.5vw,3.2rem)] inline">chaos</span>.
+          </p>
+          <p class="font-mono text-[11px] tracking-[0.05em] text-ink/40 mt-10 leading-relaxed max-w-md">
+            We don't follow trends. We interrogate them. Every pixel, every interaction, every moment of your brand is an opportunity to create something unforgettable.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- STATS ROW -->
+    <section class="relative px-6 md:px-10 py-20 border-t border-ink/10">
+      <div class="max-w-[1600px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-6">
+
+        <div class="reveal">
+          <p class="stat-number hero-text text-[clamp(2.5rem,5vw,4.5rem)] text-ink" data-count="147">0</p>
+          <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/40 mt-2">Projects Shipped</p>
+        </div>
+
+        <div class="reveal" style="transition-delay: 0.1s;">
+          <p class="stat-number hero-text text-[clamp(2.5rem,5vw,4.5rem)] text-ink" data-count="23">0</p>
+          <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/40 mt-2">Awards Won</p>
+        </div>
+
+        <div class="reveal" style="transition-delay: 0.2s;">
+          <p class="stat-number hero-text text-[clamp(2.5rem,5vw,4.5rem)] text-ink" data-count="12">0</p>
+          <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/40 mt-2">Countries</p>
+        </div>
+
+        <div class="reveal" style="transition-delay: 0.3s;">
+          <p class="stat-number hero-text text-[clamp(2.5rem,5vw,4.5rem)] text-neon" data-count="100">0</p>
+          <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/40 mt-2">% Conviction</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SELECTED WORK -->
+    <section class="relative px-6 md:px-10 py-32 md:py-44">
+      <div class="max-w-[1600px] mx-auto">
+
+        <!-- Section header -->
+        <div class="flex items-end justify-between mb-20 reveal">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-ink/40 mb-4">[ Selected Work ]</p>
+            <h2 class="hero-text text-[clamp(2rem,6vw,6rem)]">CASE<br>STUDIES</h2>
+          </div>
+          <div class="hidden md:block">
+            <p class="font-mono text-[10px] tracking-[0.15em] uppercase text-ink/40">04 Projects</p>
+          </div>
+        </div>
+
+        <!-- Project Grid — Broken layout -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
+
+          <!-- Project 1 — Large -->
+          <div class="md:col-span-7 reveal group cursor-pointer">
+            <div class="relative overflow-hidden bg-ink/[0.03] aspect-[4/3] mb-5">
+              <div class="absolute inset-0 bg-ink/[0.02] group-hover:bg-ink/[0.06] transition-colors duration-700"></div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="hero-text-outline text-[clamp(3rem,8vw,8rem)] opacity-10 group-hover:opacity-20 transition-opacity duration-700 select-none">01</span>
+              </div>
+              <div class="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+                <div>
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/40">Brand / Digital</p>
+                </div>
+                <div class="w-8 h-8 rounded-full border border-ink/20 flex items-center justify-center group-hover:border-neon group-hover:bg-neon transition-all duration-500">
+                  <svg class="w-3 h-3 text-ink/40 group-hover:text-white transition-colors duration-500 -rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <h3 class="hero-text text-[clamp(1.2rem,2.5vw,2rem)] group-hover:text-neon transition-colors duration-500">NEUROLINK SYSTEMS</h3>
+            <p class="font-mono text-[10px] tracking-[0.15em] uppercase text-ink/40 mt-1">Brand Identity & Platform Design</p>
+          </div>
+
+          <!-- Project 2 — Small, offset down -->
+          <div class="md:col-span-5 md:mt-32 reveal group cursor-pointer" style="transition-delay: 0.15s;">
+            <div class="relative overflow-hidden bg-ink/[0.03] aspect-[3/4] mb-5">
+              <div class="absolute inset-0 bg-ink/[0.02] group-hover:bg-ink/[0.06] transition-colors duration-700"></div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="hero-text-outline text-[clamp(3rem,8vw,8rem)] opacity-10 group-hover:opacity-20 transition-opacity duration-700 select-none">02</span>
+              </div>
+              <div class="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+                <div>
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/40">Product / UX</p>
+                </div>
+                <div class="w-8 h-8 rounded-full border border-ink/20 flex items-center justify-center group-hover:border-neon group-hover:bg-neon transition-all duration-500">
+                  <svg class="w-3 h-3 text-ink/40 group-hover:text-white transition-colors duration-500 -rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <h3 class="hero-text text-[clamp(1.2rem,2.5vw,2rem)] group-hover:text-neon transition-colors duration-500">ARKTIK SOUND</h3>
+            <p class="font-mono text-[10px] tracking-[0.15em] uppercase text-ink/40 mt-1">Product Design & Engineering</p>
+          </div>
+
+          <!-- Project 3 — Small -->
+          <div class="md:col-span-5 md:col-start-2 reveal group cursor-pointer">
+            <div class="relative overflow-hidden bg-ink/[0.03] aspect-[3/4] mb-5">
+              <div class="absolute inset-0 bg-ink/[0.02] group-hover:bg-ink/[0.06] transition-colors duration-700"></div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="hero-text-outline text-[clamp(3rem,8vw,8rem)] opacity-10 group-hover:opacity-20 transition-opacity duration-700 select-none">03</span>
+              </div>
+              <div class="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+                <div>
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/40">Motion / 3D</p>
+                </div>
+                <div class="w-8 h-8 rounded-full border border-ink/20 flex items-center justify-center group-hover:border-neon group-hover:bg-neon transition-all duration-500">
+                  <svg class="w-3 h-3 text-ink/40 group-hover:text-white transition-colors duration-500 -rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <h3 class="hero-text text-[clamp(1.2rem,2.5vw,2rem)] group-hover:text-neon transition-colors duration-500">VOID COLLECTIVE</h3>
+            <p class="font-mono text-[10px] tracking-[0.15em] uppercase text-ink/40 mt-1">Art Direction & Motion System</p>
+          </div>
+
+          <!-- Project 4 — Large, offset up -->
+          <div class="md:col-span-6 md:col-start-7 md:-mt-20 reveal group cursor-pointer" style="transition-delay: 0.15s;">
+            <div class="relative overflow-hidden bg-ink/[0.03] aspect-[4/3] mb-5">
+              <div class="absolute inset-0 bg-ink/[0.02] group-hover:bg-ink/[0.06] transition-colors duration-700"></div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="hero-text-outline text-[clamp(3rem,8vw,8rem)] opacity-10 group-hover:opacity-20 transition-opacity duration-700 select-none">04</span>
+              </div>
+              <div class="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+                <div>
+                  <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-ink/40">Strategy / Web</p>
+                </div>
+                <div class="w-8 h-8 rounded-full border border-ink/20 flex items-center justify-center group-hover:border-neon group-hover:bg-neon transition-all duration-500">
+                  <svg class="w-3 h-3 text-ink/40 group-hover:text-white transition-colors duration-500 -rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <h3 class="hero-text text-[clamp(1.2rem,2.5vw,2rem)] group-hover:text-neon transition-colors duration-500">FORMA STUDIO</h3>
+            <p class="font-mono text-[10px] tracking-[0.15em] uppercase text-ink/40 mt-1">Brand Strategy & Web Experience</p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LARGE CTA -->
+    <section class="relative px-6 md:px-10 py-32 md:py-44 border-t border-ink/10">
+      <div class="max-w-[1600px] mx-auto text-center">
+        <div class="reveal">
+          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-ink/40 mb-8">[ Let's Talk ]</p>
+        </div>
+        <div class="reveal overflow-hidden" style="transition-delay: 0.1s;">
+          <h2 class="hero-text text-[clamp(2.5rem,10vw,12rem)]">HAVE AN</h2>
+        </div>
+        <div class="reveal overflow-hidden" style="transition-delay: 0.2s;">
+          <h2 class="hero-text-italic text-[clamp(2.5rem,10vw,12rem)]">
+            Idea<span class="text-neon">?</span>
+          </h2>
+        </div>
+        <div class="reveal mt-12" style="transition-delay: 0.35s;">
+          <a href="mailto:hello@voidform.studio" class="inline-flex items-center gap-4 group cursor-pointer">
+            <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-ink group-hover:text-neon transition-colors duration-500">hello@voidform.studio</span>
+            <span class="w-10 h-10 rounded-full border border-ink/20 flex items-center justify-center group-hover:border-neon group-hover:bg-neon transition-all duration-500">
+              <svg class="w-4 h-4 text-ink/50 group-hover:text-white transition-colors duration-500 -rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER — Minimal Swiss-style bottom navigation -->
+  <footer class="relative px-6 md:px-10 py-8 border-t border-ink/10">
+    <div class="max-w-[1600px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 items-end">
+
+      <!-- Col 1 — Brand -->
+      <div>
+        <p class="font-mono text-[10px] tracking-[0.25em] uppercase text-ink/60">
+          Voidform<span class="text-neon">®</span> Studio
+        </p>
+        <p class="font-mono text-[9px] tracking-[0.1em] text-ink/30 mt-1">
+          Berlin / New York / Tokyo
+        </p>
+      </div>
+
+      <!-- Col 2 — Nav Links -->
+      <div class="flex flex-col gap-2">
+        <a href="#" class="nav-link font-mono text-[10px] tracking-[0.15em] uppercase text-ink/50 hover:text-ink transition-colors duration-300">Work</a>
+        <a href="#" class="nav-link font-mono text-[10px] tracking-[0.15em] uppercase text-ink/50 hover:text-ink transition-colors duration-300">About</a>
+        <a href="#" class="nav-link font-mono text-[10px] tracking-[0.15em] uppercase text-ink/50 hover:text-ink transition-colors duration-300">Contact</a>
+        <a href="#" class="nav-link font-mono text-[10px] tracking-[0.15em] uppercase text-ink/50 hover:text-ink transition-colors duration-300">Careers</a>
+      </div>
+
+      <!-- Col 3 — Social -->
+      <div class="flex flex-col gap-2">
+        <a href="#" class="nav-link font-mono text-[10px] tracking-[0.15em] uppercase text-ink/50 hover:text-ink transition-colors duration-300">Instagram</a>
+        <a href="#" class="nav-link font-mono text-[10px] tracking-[0.15em] uppercase text-ink/50 hover:text-ink transition-colors duration-300">Dribbble</a>
+        <a href="#" class="nav-link font-mono text-[10px] tracking-[0.15em] uppercase text-ink/50 hover:text-ink transition-colors duration-300">LinkedIn</a>
+        <a href="#" class="nav-link font-mono text-[10px] tracking-[0.15em] uppercase text-ink/50 hover:text-ink transition-colors duration-300">Twitter/X</a>
+      </div>
+
+      <!-- Col 4 — Legal -->
+      <div class="flex flex-col gap-2 md:items-end">
+        <p class="font-mono text-[9px] tracking-[0.1em] text-ink/30">©2026 All Rights Reserved</p>
+        <a href="#" class="nav-link font-mono text-[9px] tracking-[0.1em] text-ink/30 hover:text-ink transition-colors duration-300">Privacy Policy</a>
+        <a href="#" class="nav-link font-mono text-[9px] tracking-[0.1em] text-ink/30 hover:text-ink transition-colors duration-300">Terms of Service</a>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+    // ── Page Loader ──
+    const loader = document.getElementById('pageLoader');
+    const loaderText = document.getElementById('loaderText');
+    let loadProgress = 0;
+
+    const loaderInterval = setInterval(() => {
+      loadProgress += Math.floor(Math.random() * 15) + 5;
+      if (loadProgress > 100) loadProgress = 100;
+      loaderText.textContent = String(loadProgress).padStart(3, '0');
+      if (loadProgress === 100) {
+        clearInterval(loaderInterval);
+        setTimeout(() => {
+          loader.classList.add('hidden');
+          document.getElementById('diagonalLine').classList.add('animated');
+          initRevealAnimations();
+        }, 400);
+      }
+    }, 80);
+
+    // ── Custom Cursor ──
+    const cursorDot = document.getElementById('cursorDot');
+    const cursorRing = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0;
+    let ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorDot.style.left = mouseX - 4 + 'px';
+      cursorDot.style.top = mouseY - 4 + 'px';
+    });
+
+    function animateCursorRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      cursorRing.style.left = ringX - 20 + 'px';
+      cursorRing.style.top = ringY - 20 + 'px';
+      requestAnimationFrame(animateCursorRing);
+    }
+    animateCursorRing();
+
+    // Hover effect on interactive elements
+    const interactiveElements = document.querySelectorAll('a, button, .group');
+    interactiveElements.forEach(el => {
+      el.addEventListener('mouseenter', () => cursorRing.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover'));
+    });
+
+    // Hide cursor on mobile
+    if ('ontouchstart' in window) {
+      cursorDot.style.display = 'none';
+      cursorRing.style.display = 'none';
+    }
+
+    // ── Scroll Progress ──
+    const scrollProgress = document.getElementById('scrollProgress');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = (scrollTop / docHeight) * 100;
+      scrollProgress.style.width = progress + '%';
+    });
+
+    // ── Reveal Animations (Intersection Observer) ──
+    function initRevealAnimations() {
+      const reveals = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            // Counter animation for stats
+            const counter = entry.target.querySelector('[data-count]');
+            if (counter) {
+              animateCounter(counter);
+            }
+          }
+        });
+      }, {
+        threshold: 0.15,
+        rootMargin: '0px 0px -50px 0px'
+      });
+
+      reveals.forEach(el => observer.observe(el));
+    }
+
+    // ── Counter Animation ──
+    function animateCounter(el) {
+      const target = parseInt(el.getAttribute('data-count'));
+      const duration = 2000;
+      const start = performance.now();
+
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(eased * target);
+        el.textContent = current;
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = target;
+        }
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    // ── Parallax on hero text ──
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+          const heroTexts = document.querySelectorAll('.hero-text, .hero-text-italic, .hero-text-outline');
+          heroTexts.forEach((text, i) => {
+            if (text.closest('section')?.classList.contains('min-h-screen')) {
+              const speed = 0.03 + (i * 0.01);
+              text.style.transform = `translateY(${scrollY * speed}px)`;
+            }
+          });
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+
+    // ── Menu Button (placeholder interaction) ──
+    const menuBtn = document.getElementById('menuBtn');
+    let menuOpen = false;
+    menuBtn.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      const spans = menuBtn.querySelectorAll('span');
+      if (menuOpen) {
+        spans[0].style.transform = 'rotate(45deg) translateY(3.5px)';
+        spans[0].style.width = '24px';
+        spans[1].style.transform = 'rotate(-45deg) translateY(-3.5px)';
+        spans[1].style.width = '24px';
+      } else {
+        spans[0].style.transform = '';
+        spans[0].style.width = '';
+        spans[1].style.transform = '';
+        spans[1].style.width = '';
+      }
+    });
+  </script>
+
+</body>
+</html>
